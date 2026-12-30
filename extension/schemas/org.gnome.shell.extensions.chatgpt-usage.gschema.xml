@@ -1,0 +1,8 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.chatgpt-usage" path="/org/gnome/shell/extensions/chatgpt-usage/">
+    <key name="refresh-seconds" type="i"><range min="60" max="900"/><default>60</default></key>
+    <key name="show-remaining" type="b"><default>true</default></key>
+    <key name="notifications" type="b"><default>true</default></key>
+    <key name="codex-path" type="s"><default>''</default></key>
+  </schema>
+</schemalist>

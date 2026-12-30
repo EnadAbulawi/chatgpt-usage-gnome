@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="690" viewBox="0 0 1100 690">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#232934"/><stop offset="1" stop-color="#12171e"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="145%"><feDropShadow dx="0" dy="14" stdDeviation="20" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="1100" height="690" rx="22" fill="url(#bg)"/>
+  <path d="M0 485 C250 410 305 670 550 570 S940 390 1100 550 V690 H0Z" fill="#2d383c" opacity=".55"/>
+  <rect width="1100" height="43" fill="#16181b"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f3f4f5" font-size="14">
+    <text x="26" y="27">Activities</text><text x="550" y="27" text-anchor="middle">Dec 30  8:15 PM</text>
+    <rect x="791" y="6" width="158" height="31" rx="15" fill="#363b42"/>
+    <path d="M804 26a7 7 0 1 1 10 0M809 22l4-4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    <text x="823" y="27" font-size="13" font-weight="bold">5h 72% · 7d 48%</text>
+    <path d="M977 22 q10 -10 20 0 M981 25q6 -6 12 0 M987 29h1" stroke="#fff" fill="none" stroke-width="2" stroke-linecap="round"/>
+    <rect x="1017" y="16" width="25" height="13" rx="3" stroke="#fff" fill="none"/><rect x="1020" y="19" width="18" height="7" rx="1" fill="#fff"/>
+  </g>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="67" y="196" fill="#e5eaf0" font-size="18" font-weight="bold">GNOME SHELL EXTENSION</text>
+    <text x="65" y="263" fill="#fff" font-size="54" font-weight="bold">ChatGPT</text><text x="65" y="324" fill="#fff" font-size="54" font-weight="bold">Usage</text>
+    <rect x="68" y="352" width="51" height="4" rx="2" fill="#39aa78"/>
+    <text x="68" y="392" fill="#c5cdd5" font-size="20">Quota and token activity.</text><text x="68" y="422" fill="#c5cdd5" font-size="20">Right in the top bar.</text>
+    <text x="68" y="624" fill="#aab3be" font-size="14">Illustrative preview · fictional usage values</text>
+  </g>
+  <g transform="translate(654 54)" font-family="DejaVu Sans, sans-serif">
+    <rect width="410" height="583" rx="22" fill="#1e2023" stroke="#393c43" filter="url(#shadow)"/>
+    <text x="20" y="34" fill="#f3f4f5" font-size="21" font-weight="bold">ChatGPT Usage</text>
+    <text x="20" y="57" fill="#c1c6cd" font-size="14">Plus subscription</text>
+    <g transform="translate(312 17)"><rect width="34" height="34" rx="10" fill="#30343a"/><path d="M25 15a9 9 0 1 0 0 7m0-14v7h-7" fill="none" stroke="#f3f4f5" stroke-width="2" stroke-linecap="round"/></g>
+    <g transform="translate(354 17)"><rect width="34" height="34" rx="10" fill="#30343a"/><path d="M17 7v4m0 12v4M7 17h4m12 0h4M10 10l3 3m8 8l3 3m0-14l-3 3m-8 8l-3 3" stroke="#f3f4f5" stroke-width="2"/><circle cx="17" cy="17" r="6" stroke="#f3f4f5" stroke-width="2" fill="none"/></g>
+    <g transform="translate(16 78)">
+      <rect width="378" height="139" rx="17" fill="#2b2e32"/>
+      <text x="16" y="27" fill="#c1c6cd" font-size="15">5-hour limit</text>
+      <text x="16" y="69" fill="#f3f4f5" font-size="37" font-weight="bold">72%</text><text x="119" y="68" fill="#c1c6cd" font-size="14">remaining</text>
+      <circle cx="328" cy="49" r="31" fill="none" stroke="#46484d" stroke-width="7"/><circle cx="328" cy="49" r="31" fill="none" stroke="#38ab78" stroke-width="7" stroke-linecap="round" stroke-dasharray="140.2 194.8" transform="rotate(-90 328 49)"/>
+      <text x="16" y="108" fill="#e4e7eb" font-size="14">◷  Resets in 2h 35m</text><text x="361" y="108" fill="#c1c6cd" text-anchor="end" font-size="14">28% used</text>
+      <text x="16" y="127" fill="#aeb5bf" font-size="12">Dec 30, 10:50 PM</text>
+    </g>
+    <g transform="translate(16 228)">
+      <rect width="378" height="139" rx="17" fill="#2b2e32"/>
+      <text x="16" y="27" fill="#c1c6cd" font-size="15">Weekly limit</text>
+      <text x="16" y="69" fill="#f3f4f5" font-size="37" font-weight="bold">48%</text><text x="119" y="68" fill="#c1c6cd" font-size="14">remaining</text>
+      <circle cx="328" cy="49" r="31" fill="none" stroke="#46484d" stroke-width="7"/><circle cx="328" cy="49" r="31" fill="none" stroke="#38ab78" stroke-width="7" stroke-linecap="round" stroke-dasharray="93.5 194.8" transform="rotate(-90 328 49)"/>
+      <text x="16" y="108" fill="#e4e7eb" font-size="14">◷  Resets in 3d 4h</text><text x="361" y="108" fill="#c1c6cd" text-anchor="end" font-size="14">52% used</text>
+      <text x="16" y="127" fill="#aeb5bf" font-size="12">Jan 3, 12:15 AM</text>
+    </g>
+    <text x="19" y="393" fill="#f3f4f5" font-size="15" font-weight="bold">Token activity</text>
+    <g transform="translate(16 405)">
+      <rect width="183" height="100" rx="14" fill="#2b2e32"/><text x="14" y="25" fill="#c1c6cd" font-size="14">Today</text><text x="14" y="60" fill="#f3f4f5" font-size="29" font-weight="bold">124.8K</text><text x="14" y="82" fill="#aeb5bf" font-size="12">124,800</text>
+    </g>
+    <g transform="translate(211 405)">
+      <rect width="183" height="100" rx="14" fill="#2b2e32"/><text x="14" y="25" fill="#c1c6cd" font-size="14">Last 7 days</text><text x="14" y="60" fill="#f3f4f5" font-size="29" font-weight="bold">1.4M</text><text x="14" y="82" fill="#aeb5bf" font-size="12">1,420,000</text>
+    </g>
+    <text x="18" y="526" fill="#aeb5bf" font-size="12">UTC · Tokens</text>
+    <circle cx="25" cy="554" r="8" fill="#38ab78"/><path d="M21 554l3 3 5-6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><text x="41" y="559" fill="#c1c6cd" font-size="14">Synced 8:15 PM</text>
+    <rect x="356" y="537" width="34" height="34" rx="10" fill="#30343a"/><path d="M363 550v13h14v-7m-8-5 12-10m-7 0h7v7" fill="none" stroke="#f3f4f5" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+</svg>

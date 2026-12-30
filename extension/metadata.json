@@ -1,0 +1,8 @@
+{
+  "uuid": "chatgpt-usage@athar.local",
+  "name": "ChatGPT Usage",
+  "description": "Read-only Codex account usage, quota windows and token activity in the GNOME panel.",
+  "shell-version": ["48", "49", "50", "51"],
+  "version": 2,
+  "settings-schema": "org.gnome.shell.extensions.chatgpt-usage"
+}

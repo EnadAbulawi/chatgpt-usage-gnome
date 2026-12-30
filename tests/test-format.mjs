@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const source = readFileSync(new URL('../extension/format.js', import.meta.url));
+const {compactCount, exactCount, quotaPercent, quotaColor, resetDetails} = await import('data:text/javascript;base64,' + source.toString('base64'));
+
+assert.equal(compactCount(53918706), '53.9M');
+assert.equal(compactCount(855745349), '855.7M');
+assert.equal(compactCount(0), '0');
+assert.equal(compactCount(null), '—');
+assert.equal(compactCount(-1), '—');
+assert.equal(exactCount(53918706), '53,918,706');
+assert.equal(exactCount(undefined), '—');
+assert.equal(quotaPercent(3, true), 97);
+assert.equal(quotaPercent(26, false), 26);
+assert.equal(quotaPercent(100, true), 0);
+assert.notDeepEqual(quotaColor(79), quotaColor(80));
+assert.notDeepEqual(quotaColor(89), quotaColor(90));
+assert.equal(resetDetails(null).relative, 'Reset unavailable');
+assert.equal(resetDetails(1000, 1001).relative, 'Reset due · awaiting server');
+assert.equal(resetDetails(1000 + 295 * 60, 1000).relative, 'Resets in 4h 55m');
+assert.equal(resetDetails(1000 + (6 * 24 + 13) * 3600, 1000).relative, 'Resets in 6d 13h');
+console.log('16 presentation assertions passed');

@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+extension/schemas/gschemas.compiled
+/chatgpt-usage@athar.local.shell-extension.zip
