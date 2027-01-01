@@ -4,10 +4,11 @@ import os
 import pathlib
 import sys
 import tempfile
+import time
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'extension'))
-from usage import limits, usage, fetch, Failure, resolve_codex, window
+from usage import limits, usage, fetch, Failure, resolve_codex, window, Rpc
 
 FAKE = """#!/usr/bin/env python3
 import json, sys
@@ -75,6 +76,40 @@ class Tests(unittest.TestCase):
             self.assertEqual(result['limits']['windows'][0]['used'], 28)
             self.assertIsNone(result['activity']['today'])
             self.assertIsNone(result['activityError'])
+
+    def test_plan_does_not_pass_arbitrary_account_data(self):
+        result = limits({'rateLimits': {'planType': 'private@example.test'}})
+        self.assertIsNone(result['plan'])
+
+    def test_timeout_with_continuous_invalid_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = pathlib.Path(tmp) / 'codex'
+            fake.write_text("#!/usr/bin/env python3\nimport sys\nwhile True: print('not JSON', flush=True)\n")
+            fake.chmod(0o700)
+            rpc = Rpc(str(fake))
+            start = time.monotonic()
+            try:
+                with self.assertRaises(Failure) as error:
+                    rpc.request('initialize', timeout=0.2)
+                self.assertEqual(error.exception.code, 'timeout')
+                self.assertLess(time.monotonic() - start, 2)
+            finally:
+                rpc.close()
+            self.assertIsNotNone(rpc.process.returncode)
+
+    def test_write_timeout_when_server_does_not_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = pathlib.Path(tmp) / 'codex'
+            fake.write_text("#!/usr/bin/env python3\nimport time\ntime.sleep(30)\n")
+            fake.chmod(0o700)
+            rpc = Rpc(str(fake))
+            try:
+                with self.assertRaises(Failure) as error:
+                    rpc.request('initialize', {'large': 'x' * 1000000}, timeout=0.2)
+                self.assertEqual(error.exception.code, 'timeout')
+            finally:
+                rpc.close()
+            self.assertIsNotNone(rpc.process.returncode)
 
     def test_old_cli_partial_success(self):
         with tempfile.TemporaryDirectory() as tmp:

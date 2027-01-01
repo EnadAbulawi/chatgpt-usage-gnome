@@ -78,6 +78,7 @@ class UsageIndicator extends PanelMenu.Button {
         this.settings = extension.getSettings();
         this.dead = false;
         this.process = null;
+        this.refreshPending = false;
         this.timer = 0;
         this.ticker = 0;
         this.data = null;
@@ -108,8 +109,13 @@ class UsageIndicator extends PanelMenu.Button {
             else if (key === 'codex-path') {
                 this.data = null;
                 this.warned.clear();
-                this.cancel();
-                this.refresh();
+                if (this.process) {
+                    this.refreshPending = true;
+                    this.cancel();
+                    this.render();
+                } else {
+                    this.refresh();
+                }
             } else {
                 this.render();
             }
@@ -142,9 +148,8 @@ class UsageIndicator extends PanelMenu.Button {
 
     cancel() {
         if (this.process) {
-            this.cancellable.cancel();
+            // Let the helper clean up its app-server before starting another.
             try { this.process.send_signal(15); } catch (_) {}
-            this.process = null;
         }
     }
 
@@ -162,14 +167,19 @@ class UsageIndicator extends PanelMenu.Button {
             return;
         }
         this.process = child;
-        this.cancellable = new Gio.Cancellable();
         this.render();
-        child.communicate_utf8_async(null, this.cancellable, (proc, result) => {
+        child.communicate_utf8_async(null, null, (proc, result) => {
             if (this.dead || this.process !== proc) {
                 try { proc.communicate_utf8_finish(result); } catch (_) {}
                 return;
             }
             this.process = null;
+            if (this.refreshPending) {
+                this.refreshPending = false;
+                try { proc.communicate_utf8_finish(result); } catch (_) {}
+                this.refresh();
+                return;
+            }
             try {
                 const [ok, stdout] = proc.communicate_utf8_finish(result);
                 if (!ok || !proc.get_successful())
@@ -188,7 +198,8 @@ class UsageIndicator extends PanelMenu.Button {
     checkWarnings() {
         if (!this.settings.get_boolean('notifications'))
             return;
-        for (const w of this.data?.limits?.windows ?? []) {
+        const windows = this.data?.limits?.windows ?? [];
+        for (const w of windows) {
             // Skip expired snapshots; never infer reset or restored access.
             if (w.reset && w.reset <= Date.now() / 1000)
                 continue;
@@ -384,6 +395,10 @@ class UsageIndicator extends PanelMenu.Button {
         this.rings = [];
         const data = this.data;
         const windows = data?.limits?.windows ?? [];
+        const ringKeys = new Set(windows.map((w, i) => `${w.minutes ?? 'unknown'}:${i}`));
+        for (const key of this.previousFractions.keys())
+            if (!ringKeys.has(key))
+                this.previousFractions.delete(key);
         const remaining = this.settings.get_boolean('show-remaining');
         this.panelLabel.text = windows.length
             ? windows.map(w => `${shortName(w.minutes)} ${quotaPercent(w.used, remaining)}%`).join(' · ')

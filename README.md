@@ -1,183 +1,94 @@
 # ChatGPT Usage for GNOME
 
-A lightweight, read-only GNOME Shell extension for monitoring your ChatGPT/Codex account quota and token activity directly from the top bar.
+See your Codex account limits in the GNOME top bar without opening ChatGPT or a terminal. The menu shows remaining quota, reset times and reported token activity. It refreshes automatically (60 seconds by default) and can notify you at 80%, 90% and 100% used.
 
-[العربية](README.ar.md) · [Download extension](https://github.com/EnadAbulawi/chatgpt-usage-gnome/raw/main/dist/chatgpt-usage%40athar.local.shell-extension.zip)
+[العربية](README.ar.md) · [Releases](https://github.com/EnadAbulawi/chatgpt-usage-gnome/releases)
 
-![Illustrative dashboard preview with synthetic usage values; not a live account screenshot](docs/preview.png)
+![Dashboard mockup with example data](docs/preview.png)
 
-*Illustrative preview using fictional usage data. The native GNOME presentation can vary with your Shell theme.*
-
-## Features
-
-- Remaining or used percentages in the GNOME top bar.
-- Quota windows and reset countdowns, based on the durations reported by Codex (including five-hour and weekly limits when available).
-- Native circular progress indicators, compact token counts, and full numbers.
-- Token activity for today and the last seven calendar days (UTC). Missing daily data is marked as incomplete rather than interpreted as zero.
-- Automatic refresh (60 seconds by default, configurable between 60 and 900 seconds).
-- Optional alerts at 80%, 90%, and 100% used.
-- Native preferences, high-contrast cards, and light/dark theme handling.
-- Read-only, local integration with the official `codex app-server` protocol. No third-party API key or cloud service required.
-
-## Compatibility
-
-| Platform / desktop | Status |
-| --- | --- |
-| Fedora, GNOME Shell 51.2, Wayland | v1.0 tested by the developer; v1.1 targets this environment, graphical verification pending |
-| GNOME Shell 48, 49, 50, 51 | Declared compatibility; other versions have not been runtime-tested |
-| Ubuntu, Debian, Arch Linux, openSUSE with compatible GNOME Shell | Expected to work if all requirements are present; not tested |
-| X11 GNOME sessions | No Wayland-specific dependencies; not tested |
-| KDE Plasma, Cinnamon, XFCE, COSMIC, Windows, macOS | Not supported by this GNOME Shell extension |
-
-Check your Shell version and session:
-
-```bash
-gnome-shell --version
-echo "$XDG_SESSION_TYPE"
-```
+*Mockup, not a live screenshot.*
 
 ## Requirements
 
-- GNOME Shell 48–51, including its normal GJS, St, Clutter, Cairo, GTK4 and libadwaita runtime.
-- Python 3 (the helper uses only the standard library; no pip packages).
-- A current [Codex CLI](https://developers.openai.com/codex/cli/) with the account quota RPCs. An account signed in using ChatGPT is recommended and required for the intended ChatGPT account experience.
-- Internet access to the Codex service.
-- The `gnome-extensions` command (normally included with GNOME Shell). No root privileges are needed to install the extension.
+- GNOME Shell 48–51 (declared compatibility).
+- Python 3 at `/usr/bin/python3`; no pip dependencies.
+- [Codex CLI](https://developers.openai.com/codex/cli/) with a ChatGPT login and internet access.
 
-On Fedora GNOME, Python and the GNOME runtime normally come installed. If Python 3 is missing:
+The initial version was tried on Fedora with GNOME 51.2 and Wayland. The updated code has automated tests, but has not been tested in a graphical GNOME session. Other distributions, GNOME versions and X11 remain untested. This is not an extension for KDE or other desktops.
 
-```bash
-sudo dnf install python3
-```
+## Install
 
-Install or update the Codex CLI using the [official instructions](https://developers.openai.com/codex/cli/), then verify your account:
+Download the ZIP and **SHA256SUMS** for the same version from [GitHub Releases](https://github.com/EnadAbulawi/chatgpt-usage-gnome/releases). In the folder containing both files:
 
-```bash
-codex --version
-codex login status
-# If needed:
-codex login
-```
-
-If you use an API-key-only login, token history or quota may not be available. Not all plans return all quota windows or daily buckets.
-
-## Installation
-
-### Install the prebuilt package
-
-Download [the extension ZIP](https://github.com/EnadAbulawi/chatgpt-usage-gnome/raw/main/dist/chatgpt-usage%40athar.local.shell-extension.zip) from this repository.
-
-```bash
-cd ~/Downloads
+```sh
+sha256sum -c SHA256SUMS
 gnome-extensions install chatgpt-usage@athar.local.shell-extension.zip
 ```
 
-On Wayland, **log out and log back in** so GNOME discovers or reloads the extension. Then enable it:
+Stop if verification fails. The historical v1.1.0 release manifest uses a `dist/` prefix; for that release only, place the ZIP in a directory named `dist` next to SHA256SUMS and run the check from its parent, then install from `dist/`. New builds use the ZIP filename alone. A checksum detects corruption; it is not a signature.
 
-```bash
+On Wayland, log out and back in, then enable the extension:
+
+```sh
 gnome-extensions enable chatgpt-usage@athar.local
-gnome-extensions prefs chatgpt-usage@athar.local
 ```
 
-### Clone or build from source
+For updates, use `gnome-extensions install --force` with the verified new ZIP, then log out and back in. The extension keeps its UUID and GSettings preferences.
 
-```bash
+### Build from source
+
+On Fedora, install the build tools if needed:
+
+```sh
+sudo dnf install glib2 zip unzip
 git clone https://github.com/EnadAbulawi/chatgpt-usage-gnome.git
 cd chatgpt-usage-gnome
 bash install.sh
 ```
 
-The install script uses the included prebuilt ZIP when no local build exists. To rebuild on Fedora, install the build utilities if needed:
+The script builds the current source and validates the checksum before installing. Use `bash install.sh --force` to update. Do not run the script as root.
 
-```bash
-sudo dnf install glib2 zip unzip
-bash build.sh
-bash install.sh --force
+## Usage and troubleshooting
+
+Run `codex login status` to check the CLI account. If needed, run `codex login`. Open settings with:
+
+```sh
+gnome-extensions prefs chatgpt-usage@athar.local
 ```
 
-Node.js is optional and used only to run presentation unit tests.
+If GNOME cannot find Codex, set the absolute path to your trusted Codex executable in Preferences. If the extension is missing, check `gnome-extensions info chatgpt-usage@athar.local` after logging back in. Report your distribution, Shell version, session type and Codex version in [Issues](https://github.com/EnadAbulawi/chatgpt-usage-gnome/issues). Redact private usage data and credentials.
 
-## Updating
+To remove it:
 
-Download the new ZIP, then:
-
-```bash
-gnome-extensions disable chatgpt-usage@athar.local
-gnome-extensions install --force chatgpt-usage@athar.local.shell-extension.zip
-```
-
-Log out and back in, then run:
-
-```bash
-gnome-extensions enable chatgpt-usage@athar.local
-```
-
-The UUID and local preferences are preserved. You do not need to sign out of Codex.
-
-## Uninstalling
-
-```bash
+```sh
 gnome-extensions disable chatgpt-usage@athar.local
 gnome-extensions uninstall chatgpt-usage@athar.local
 ```
 
-This does not remove Codex or its account data.
+Your Codex installation and login are left intact.
 
-## Troubleshooting
+## Data and privacy
 
-If the indicator is missing:
+The helper launches `codex app-server` and reads account quota and usage through its local JSON-RPC connection. It does not read authentication files, store usage history, send prompts or directly make network requests. Codex itself handles authentication and network access using its existing configuration. Only Codex's reported aggregate values are displayed; notifications can show quota percentages on your desktop.
 
-```bash
-gnome-extensions info chatgpt-usage@athar.local
-```
-
-If usage cannot be loaded, verify that the CLI can run and that you are signed in:
-
-```bash
-command -v codex
-codex login status
-python3 ~/.local/share/gnome-shell/extensions/chatgpt-usage@athar.local/usage.py
-```
-
-If Codex was installed using a version manager and is not available to GNOME Shell, set its absolute executable path in Preferences. Ensure that any required runtime is available to the GNOME session. To diagnose Shell errors:
-
-```bash
-journalctl --user -b -o cat | grep -Ei 'chatgpt-usage|gnome-shell'
-```
-
-Do not share credentials, account tokens, or private usage information when reporting bugs.
-
-## Privacy and implementation
-
-The Python helper talks to the official Codex app-server over local stdin/stdout. It performs the initialization handshake and read-only `account/rateLimits/read` and `account/usage/read` requests. The extension does not directly read authentication files or browser cookies, start model conversations, consume reset credits, or persist usage data to disk. The Codex CLI manages its own sign-in and network configuration. Local extension preferences are stored in GSettings.
-
-Quota percentages are not token counts, costs, or a guarantee of access. Reported token activity is limited to the data supplied by Codex; it may not cover every ChatGPT action.
+Daily and seven-day token totals are based on the returned date buckets, interpreted as UTC. Missing days are marked as incomplete. Quota percentages are separate from token counts and do not guarantee access. Some plans or CLI versions may not return usage history or all quota windows.
 
 ## Development
 
-```bash
+```sh
 python3 -m unittest discover -s tests -v
 node tests/test-format.mjs
-node --input-type=module --check < extension/extension.js
-node --input-type=module --check < extension/prefs.js
+for file in extension/*.js; do node --input-type=module --check < "$file"; done
+for file in build.sh install.sh uninstall.sh; do bash -n "$file" || exit 1; done
 bash build.sh
+(cd dist && sha256sum -c SHA256SUMS)
+python3 tests/check-package.py dist/*.shell-extension.zip
 ```
 
-The tests cover protocol handling, missing usage fields, compact formatting, quota display and reset calculations. A graphical GNOME session is still needed for runtime UI testing.
+CI builds and checks fresh packages. Generated files stay out of Git. GitHub Releases is the download location for published versions.
 
-Report issues via GitHub Issues, including your GNOME Shell version, distribution, session type, and Codex CLI version.
+## Project and license
 
-## Credits
+Maintained by [Enad Abulawi](https://github.com/EnadAbulawi), with AI-assisted implementation and documentation. It is an independent project, not an official OpenAI or GNOME product.
 
-Developed by [Enad Abulawi](https://github.com/EnadAbulawi). An independent community project, not an official OpenAI or GNOME product.
-
-- [Codex app-server documentation](https://learn.chatgpt.com/docs/app-server)
-- [GNOME Shell extension development](https://gjs.guide/extensions/)
-
-## Package integrity
-
-The SHA-256 digest of the distributed extension is listed in [SHA256SUMS](SHA256SUMS). From the repository root:
-
-```bash
-sha256sum -c SHA256SUMS
-```
+The repository currently has no explicit project license. Public visibility does not grant a general license to redistribute or modify the code. The maintainer has yet to select a license. Runtime dependencies are installed separately; see [dependency notes](DEPENDENCIES.md).

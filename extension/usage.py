@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import os
 import selectors
+import select
 import shutil
 import signal
 import subprocess
@@ -39,7 +40,9 @@ class Rpc:
     def __init__(self, executable):
         self.process = subprocess.Popen(
             [executable, 'app-server'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL, cwd=Path.home(), bufsize=0)
+            stderr=subprocess.DEVNULL, cwd=Path.home(), bufsize=0,
+            start_new_session=True)
+        os.set_blocking(self.process.stdin.fileno(), False)
         self.selector = selectors.DefaultSelector()
         self.selector.register(self.process.stdout, selectors.EVENT_READ)
         self.buffer = bytearray()
@@ -48,24 +51,44 @@ class Rpc:
     def close(self):
         self.selector.close()
         if self.process.poll() is None:
-            self.process.terminate()
+            try:
+                os.killpg(self.process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
             try:
                 self.process.wait(timeout=2)
             except subprocess.TimeoutExpired:
-                self.process.kill()
+                try:
+                    os.killpg(self.process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
                 self.process.wait()
         self.process.stdin.close()
         self.process.stdout.close()
 
-    def send(self, message):
+    def send(self, message, deadline=None):
+        deadline = deadline if deadline is not None else time.monotonic() + 2
+        payload = memoryview((json.dumps(message) + '\n').encode())
+        fd = self.process.stdin.fileno()
         try:
-            self.process.stdin.write((json.dumps(message) + '\n').encode())
-            self.process.stdin.flush()
-        except (BrokenPipeError, OSError):
+            while payload:
+                left = deadline - time.monotonic()
+                if left <= 0 or not select.select([], [fd], [], left)[1]:
+                    raise Failure('timeout')
+                try:
+                    written = os.write(fd, payload)
+                except BlockingIOError:
+                    continue
+                if written == 0:
+                    raise Failure('server-exited')
+                payload = payload[written:]
+        except OSError:
             raise Failure('server-exited') from None
 
     def read_message(self, deadline):
         while True:
+            if time.monotonic() >= deadline:
+                raise Failure('timeout')
             pos = self.buffer.find(b'\n')
             if pos >= 0:
                 line = bytes(self.buffer[:pos])
@@ -74,7 +97,7 @@ class Rpc:
                     raise Failure('invalid-response')
                 try:
                     msg = json.loads(line)
-                except (ValueError, UnicodeError):
+                except (ValueError, UnicodeError, RecursionError):
                     continue
                 if isinstance(msg, dict):
                     return msg
@@ -95,13 +118,13 @@ class Rpc:
         message = {'method': method, 'id': ident}
         if params is not None:
             message['params'] = params
-        self.send(message)
         deadline = time.monotonic() + timeout
+        self.send(message, deadline)
         while time.monotonic() < deadline:
             reply = self.read_message(deadline)
             # Never execute a server-initiated request or approval.
             if 'method' in reply and 'id' in reply:
-                self.send({'id': reply['id'], 'error': {'code': -32601, 'message': 'Read-only client'}})
+                self.send({'id': reply['id'], 'error': {'code': -32601, 'message': 'Read-only client'}}, deadline)
                 continue
             if reply.get('id') != ident:
                 continue
@@ -137,7 +160,7 @@ def limits(data):
     if not isinstance(selected, dict):
         raise Failure('invalid-response')
     plan = selected.get('planType')
-    return {'plan': plan if isinstance(plan, str) and plan.isascii() and len(plan) < 50 else None,
+    return {'plan': plan if isinstance(plan, str) and plan in {'free', 'go', 'plus', 'pro', 'team', 'business', 'enterprise', 'edu'} else None,
             'windows': [w for w in (window(selected.get('primary')), window(selected.get('secondary'))) if w]}
 
 def usage(data, today=None):
@@ -166,7 +189,7 @@ def fetch(executable):
     rpc = Rpc(executable)
     try:
         rpc.request('initialize', {'clientInfo': {'name': 'chatgpt_usage_gnome',
-                                                  'title': 'ChatGPT Usage', 'version': '1.0.0'},
+                                                  'title': 'ChatGPT Usage', 'version': '1.1.0'},
                                    'capabilities': {'experimentalApi': True}}, timeout=12)
         rpc.send({'method': 'initialized', 'params': {}})
         result = {'limits': None, 'activity': None, 'limitsError': None, 'activityError': None}

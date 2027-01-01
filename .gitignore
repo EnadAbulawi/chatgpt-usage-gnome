@@ -1,4 +1,13 @@
+# Generated distributions and local build files
+/dist/
+/build/
+*.shell-extension.zip
+/SHA256SUMS
+gschemas.compiled
 __pycache__/
 *.py[cod]
-extension/schemas/gschemas.compiled
-/chatgpt-usage@athar.local.shell-extension.zip
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example

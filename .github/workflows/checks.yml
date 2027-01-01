@@ -2,6 +2,7 @@ name: Checks
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -15,14 +16,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python3 -m unittest discover -s tests -v
-      - run: node tests/test-format.mjs
       - run: |
-          node --input-type=module --check < extension/extension.js
-          node --input-type=module --check < extension/prefs.js
-          node --input-type=module --check < extension/format.js
+          python3 -m unittest discover -s tests -v
+          node tests/test-format.mjs
+          for file in extension/*.js; do node --input-type=module --check < "$file"; done
+          for file in build.sh install.sh uninstall.sh; do bash -n "$file" || exit 1; done
       - run: |
           sudo apt-get update
           sudo apt-get install -y libglib2.0-bin zip unzip
+          test ! -e dist
           bash build.sh
-          unzip -t dist/chatgpt-usage@athar.local.shell-extension.zip
+          (cd dist && sha256sum -c SHA256SUMS && unzip -t *.shell-extension.zip)
+          python3 tests/check-package.py dist/*.shell-extension.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gnome-extension
+          path: |
+            dist/*.shell-extension.zip
+            dist/SHA256SUMS
+          if-no-files-found: error
